@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:classproject/auth/auth_service.dart';
 import 'package:classproject/pages/login_page.dart';
 
 class SignupPage extends StatefulWidget {
@@ -9,130 +10,217 @@ class SignupPage extends StatefulWidget {
 }
 
 class _SignupPageState extends State<SignupPage> {
+  final _fullNameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _confirmPassController = TextEditingController();
+
+  final authService = AuthService();
+
+  void signUp() async {
+    final name = _fullNameController.text.trim();
+    final email = _emailController.text.trim();
+    final password = _passwordController.text.trim();
+    final confirmPassword = _confirmPassController.text.trim();
+
+    if (password != confirmPassword) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Passwords don't match")),
+      );
+      return;
+    }
+
+    try {
+      // Pass the name to AuthService
+      await authService.signUpWithEmailPassword(name, email, password);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Registration Successful")),
+        );
+      }
+      // Navigate to login page after successful registration
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const LoginPage()),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Error: $e")),
+        );
+      }
+    }
+  }
+
+  Widget buildTextField({
+    required String hint,
+    required IconData icon,
+    required TextEditingController controller,
+    bool isPassword = false,
+  }) {
+    return TextField(
+      controller: controller,
+      obscureText: isPassword,
+      decoration: InputDecoration(
+        prefixIcon: Icon(icon, color: const Color(0xFF39685B)),
+        hintText: hint,
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(30),
+          borderSide: const BorderSide(color: Color(0xFF39685B)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(30),
+          borderSide: const BorderSide(color: Color(0xFF39685B), width: 2),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final height = size.height;
-    final width = size.width;
     return Scaffold(
-      body: Stack(
+      body: Column(
         children: [
-          Positioned.fill(
-            child: Image.asset("Images/image1.jpg", fit: BoxFit.cover,)
-            ),
-            Positioned(
-              top: 40,
-              left: 10,
-              child: IconButton(
-                onPressed: (){
-                  Navigator.pop(context);
-                },
-                 icon: Icon(Icons.arrow_back_ios_new, color: Colors.white,)
-                 ),
-            ),
-            Center(
-              child: Column(
-                children: [
-                  Expanded(
-                    flex: 1,
-                    child: SizedBox(
-                      height:100,
-                    ),
-                  ),
-                  Expanded(
-                    flex: 4,
-                    child: Container(
-                      padding: EdgeInsets.all(25),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(20),
-                          topRight: Radius.circular(20)
-                        )
-                      ),
-                      child: Column(
-                        children: [
-                          SizedBox(
-                            height: height*0.025,
-                          ),
-                          Text("Get Started",
-                          style: TextStyle(fontSize: 20,fontWeight: FontWeight.bold,color: Colors.purple),
-                          ),
-                          SizedBox(
-                            height : height*0.05,
-                          ),
-                          TextField(
-                            decoration: InputDecoration(
-                              labelText: "Email",
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(20),
-                              )
-                            ),
-                          ),
-                          SizedBox(
-                            height: height*0.025,
-                          ),
-                          TextField(
-                            decoration: InputDecoration(
-                              labelText: "Password",
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(20),
-                              )
-                            ),
-                          ),
-                          SizedBox(
-                            height: height*0.025,
-                          ),
-                          TextField(
-                            decoration: InputDecoration(
-                              labelText: "Confirm Password",
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(20),
-                              )
-                            ),
-                          ),
-                          SizedBox(
-                            height: height*0.05,
-                          ),
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.purple,
-                              foregroundColor: Colors.white,
-                              minimumSize: Size(200, 50),
-                                 shape: RoundedRectangleBorder(
-                                 borderRadius: BorderRadius.circular(10),
-                              ),
-                            ),
-                            onPressed: (){},child: Text("Sign Up"),
-                            ),
-                            SizedBox(
-                              height: height*0.015,
-                            ),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text("Already have an account?"),
-                                TextButton(onPressed: (){
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(builder: (context)=>LoginPage()),
-                                    );
-                                },
-                                style: TextButton.styleFrom(
-                                  foregroundColor: Colors.purple, 
-                                  ),
-                                 child: Text("Sign In"))
-                              ],
-                              )
-                        ],
-                      ),
-                    ),
-                  )
-                ],
+          // Top Green Header
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 60),
+            decoration: const BoxDecoration(
+              color: Color(0xFF2F6F60),
+              borderRadius: BorderRadius.only(
+                bottomLeft: Radius.circular(40),
+                bottomRight: Radius.circular(40),
               ),
-            )
+            ),
+            child: const Align(
+              alignment: Alignment.topLeft,
+              child: Text(
+                "Let's\nCreate\nYour Account",
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  height: 1.3,
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          // Form Fields
+          Expanded(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Column(
+                  children: [
+                    buildTextField(
+                        hint: "Full Name",
+                        icon: Icons.person,
+                        controller: _fullNameController),
+                    const SizedBox(height: 15),
+                    buildTextField(
+                        hint: "Email Address",
+                        icon: Icons.email_outlined,
+                        controller: _emailController),
+                    const SizedBox(height: 15),
+                    buildTextField(
+                        hint: "Password",
+                        icon: Icons.lock_outline,
+                        controller: _passwordController,
+                        isPassword: true),
+                    const SizedBox(height: 15),
+                    buildTextField(
+                        hint: "Retype Password",
+                        icon: Icons.lock_outline,
+                        controller: _confirmPassController,
+                        isPassword: true),
+                    const SizedBox(height: 15),
+
+                    // Terms & Privacy
+                    Row(
+                      children: [
+                        Checkbox(
+                          value: true,
+                          onChanged: (_) {},
+                          activeColor: Colors.teal,
+                        ),
+                        const Expanded(
+                          child: Text.rich(
+                            TextSpan(
+                              text: "I agree to the ",
+                              children: [
+                                TextSpan(
+                                  text: "Terms & Privacy",
+                                  style: TextStyle(
+                                    color: Colors.teal,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    // Sign Up Button
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF39685B),
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size(200, 50),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                        ),
+                        onPressed: signUp,
+                        child: const Text("Sign Up"),
+                      ),
+                    ),
+
+                    const SizedBox(height: 15),
+
+                    // Sign In Link
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text("Have an account? "),
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.pushReplacement(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) => const LoginPage()),
+                            );
+                          },
+                          child: const Text(
+                            "Sign In",
+                            style: TextStyle(
+                              color: Color(0xFF39685B),
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 15),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ],
       ),
-    ) ;
+    );
   }
 }
+
